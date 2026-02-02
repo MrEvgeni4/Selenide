@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+}
+
+group = 'Evgeni4'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'com.codeborne:selenide:6.19.1'
+    testImplementation 'org.assertj:assertj-core:3.25.3'
+    testImplementation platform('io.qameta.allure:allure-bom:2.27.0')
+    testImplementation 'io.qameta.allure:allure-junit5'
+    testImplementation 'io.qameta.allure:allure-selenide'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty 'allure.results.directory',
+            layout.buildDirectory.dir('allure-results').get().asFile.absolutePath
+    [
+            'app.login',
+            'app.password',
+            'base.url',
+            'browser',
+            'selenium.remote.url'
+    ].each { key ->
+        def val = System.getProperty(key)
+        if (val != null && !val.toString().trim().isEmpty()) {
+            systemProperty key, val
+        }
+    }
+}
